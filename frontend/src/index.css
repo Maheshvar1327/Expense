@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#f1f4fb] text-slate-900 font-sans selection:bg-violet-600 selection:text-white;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.06) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.07) 0px, transparent 45%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .saas-card {
+    @apply bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-card transition-all duration-200;
+  }
+  .saas-card-interactive {
+    @apply saas-card hover:shadow-elevated hover:border-violet-200/90 hover:-translate-y-0.5;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-navy-900 via-navy-800 to-indigo-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-navy-800 hover:to-indigo-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-violet {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/25 hover:shadow-lg hover:shadow-violet-600/35 hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-violet-200 hover:text-navy-900 transition-all disabled:opacity-50;
+  }
+  .input-field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/15 transition-shadow;
+  }
+  .num-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
