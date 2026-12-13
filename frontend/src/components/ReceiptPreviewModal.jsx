@@ -42,7 +42,7 @@ export default function ReceiptPreviewModal({ receipt, onClose }) {
   const isPdf = contentType.includes('pdf') || receipt.file_type === 'application/pdf'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-xs p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-elevated border border-slate-200 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
           <div className="flex items-center gap-2.5 min-w-0">
