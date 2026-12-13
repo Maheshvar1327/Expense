@@ -38,7 +38,7 @@ export default function AIAssistant() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: `Hello! I am your database-grounded ExpenseMate AI Assistant. Every answer I give is calculated directly from your stored SQLite transactions in **${reportingCurrency}**. Ask me anything about your expenses!`,
+      text: `Hello! I’m the ExpenseMate AI Assistant. I calculate spending answers from your saved workspace transactions in **${reportingCurrency}**. Ask me about your expenses!`,
       meta: null,
     },
   ])

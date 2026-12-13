@@ -34,3 +34,6 @@ frontend/.vite/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Netlify folder
+.netlify

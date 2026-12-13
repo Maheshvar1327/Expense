@@ -107,7 +107,7 @@ export default function Dashboard() {
             Every Receipt Has a Story. Let AI Organize It.
           </h2>
           <p className="mt-1.5 text-sm text-slate-300">
-            Live financial intelligence computed directly from your SQLite database in{' '}
+            Live spending totals calculated from your workspace records in{' '}
             <span className="inline-flex items-center rounded-md bg-white/15 px-2 py-0.5 text-xs font-bold text-white">
               {reportingCurrency}
             </span>

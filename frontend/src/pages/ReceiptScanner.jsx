@@ -61,12 +61,15 @@ export default function ReceiptScanner() {
     if (!selectedFiles.length) return
     setProcessing(true)
     try {
-      const uploadedReceipts = await api.uploadReceipts(selectedFiles)
-      notify(`Uploaded ${uploadedReceipts.length} receipt(s). Running AI extraction...`, 'info')
-
       const analyzed = []
-      for (const rec of uploadedReceipts) {
+      const failedUploads = []
+      for (const file of selectedFiles) {
+        let rec
         try {
+          if (!file.size || file.size > api.maxReceiptSizeMb * 1024 * 1024) {
+            throw new Error(`Receipts must be nonempty and no more than ${api.maxReceiptSizeMb} MB.`)
+          }
+          rec = await api.uploadReceipt(file)
           const res = await api.analyzeReceipt(rec.id, reportingCurrency)
           analyzed.push({
             receipt: res.receipt,
@@ -78,6 +81,11 @@ export default function ReceiptScanner() {
             error: null,
           })
         } catch (err) {
+          if (!rec) {
+            failedUploads.push(file)
+            notify(`${file.name}: ${err.message}`, 'error')
+            continue
+          }
           analyzed.push({
             receipt: rec,
             expense: null,
@@ -88,11 +96,15 @@ export default function ReceiptScanner() {
         }
       }
 
-      setResults(analyzed)
-      setActiveIndex(0)
-      setSelectedFiles([])
+      if (analyzed.length) {
+        setResults(analyzed)
+        setActiveIndex(0)
+      }
+      setSelectedFiles(failedUploads)
       await refreshGlobalState()
-      notify('AI receipt analysis completed. Review and save extracted records.', 'success')
+      if (analyzed.some((item) => !item.error)) {
+        notify('Receipt analysis completed. Review and save the extracted records.', 'success')
+      }
     } catch (err) {
       notify(err.message, 'error')
     } finally {
@@ -273,7 +285,7 @@ export default function ReceiptScanner() {
             Drag & drop receipts here, or browse files
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Supports JPG, JPEG, PNG, and PDF up to 10 MB each
+            Supports JPG, JPEG, PNG, and PDF up to {api.maxReceiptSizeMb} MB each
           </p>
           <label className="btn-primary mt-4 cursor-pointer">
             <Plus className="h-4 w-4" />

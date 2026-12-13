@@ -160,11 +160,13 @@ Open your browser to `http://localhost:5173`.
 ### Frontend (`frontend/.env`)
 | Variable | Description | Default |
 |---|---|---|
-| `VITE_API_URL` | Backend base URL | `http://127.0.0.1:8000` |
+| `VITE_API_URL` | Optional alternate backend base URL | Same-origin API on Netlify; Vite proxy for local development |
 
 ---
 
 ## 8. Testing
+
+Run `npm test` from the repository root to check the Netlify API's workspace guard, receipt validation, totals, and exports.
 
 Run the automated backend API & validation test suite:
 
@@ -184,8 +186,11 @@ npm run build
 
 ## 9. Deployment
 
-- **Backend (Render)**: Uses `backend/render.yaml`. Set `GEMINI_API_KEY` and `CORS_ORIGINS` (your Vercel URL) in Render's Environment Dashboard.
-- **Frontend (Vercel)**: Deploy `frontend/` with `frontend/vercel.json` SPA rewrites and set `VITE_API_URL` to your Render backend URL.
+**Netlify:** Connect the repository root. `netlify.toml` builds the React app from `frontend/`, publishes `frontend/dist`, and serves the API under `/api`. The API uses Netlify Database for workspace records, Netlify Blobs for files, and Netlify AI Gateway for Gemini. No separate Python host or Gemini key is needed. Database migrations are tracked in `netlify/database/migrations/`.
+
+Netlify workspaces are browser-specific. Records on another browser or in the legacy Python/SQLite app are not imported automatically. Netlify supports JPG, PNG, and PDF receipts up to 4 MB each; the standalone backend retains its own upload and OCR configuration.
+
+**Standalone (optional):** The original FastAPI backend can still run locally or on Render via `backend/render.yaml`. For a separately hosted Vercel frontend using `frontend/vercel.json`, set `VITE_API_URL` to the backend origin and allow the frontend origin in the backend `CORS_ORIGINS`.
 
 ---
 

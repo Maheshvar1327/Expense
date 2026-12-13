@@ -132,7 +132,7 @@ export default function Layout({ children }) {
               </span>
             </div>
             <p className="mt-1.5 text-[11px] text-slate-300/80 leading-relaxed">
-              Encrypted local SQLite & private receipt vault active.
+              Workspace records and receipt files stay separate.
             </p>
           </div>
           <Link
