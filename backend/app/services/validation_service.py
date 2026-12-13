@@ -167,6 +167,7 @@ def run_validation_for_expense(
             .filter(
                 Receipt.file_hash == receipt.file_hash,
                 Receipt.id != receipt.id,
+                Receipt.processing_status != "failed",
             )
             .all()
         )

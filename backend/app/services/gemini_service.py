@@ -88,7 +88,7 @@ def analyze_receipt_with_gemini(
 
     client = genai.Client(
         api_key=settings.GEMINI_API_KEY,
-        http_options=types.HttpOptions(timeout=30000),
+        http_options=types.HttpOptions(timeout=90000),
     )
     parts: list[types.Part] = []
     embedded_text = ""
@@ -102,7 +102,19 @@ def analyze_receipt_with_gemini(
             parts.append(types.Part.from_bytes(data=png_bytes, mime_type="image/png"))
     else:
         raw_bytes = file_path.read_bytes()
-        parts.append(types.Part.from_bytes(data=raw_bytes, mime_type=mime_type))
+        send_mime = mime_type
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as img:
+                if max(img.size) > 1800 or len(raw_bytes) > 1_500_000:
+                    resized = img.convert("RGB")
+                    resized.thumbnail((1800, 1800))
+                    buf = io.BytesIO()
+                    resized.save(buf, format="JPEG", quality=88)
+                    raw_bytes = buf.getvalue()
+                    send_mime = "image/jpeg"
+        except Exception:
+            pass
+        parts.append(types.Part.from_bytes(data=raw_bytes, mime_type=send_mime))
 
     prompt = _build_extraction_prompt(embedded_text)
     parts.append(types.Part.from_text(text=prompt))
@@ -135,8 +147,11 @@ def analyze_receipt_with_gemini(
         except Exception as exc:
             last_exc = exc
             err_str = str(exc)
-            # Retry next model on model deprecation (404) or transient overload (503/429)
-            if any(code in err_str for code in ("404", "503", "429", "UNAVAILABLE", "NOT_FOUND")):
+            # Retry next model on model deprecation (404), transient overload (503/429/500/504), or timeout
+            if any(
+                code in err_str
+                for code in ("404", "503", "429", "500", "504", "UNAVAILABLE", "NOT_FOUND", "timed out", "Timeout")
+            ):
                 continue
             break
 

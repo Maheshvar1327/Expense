@@ -35,6 +35,7 @@ export default function ReceiptScanner() {
   const [results, setResults] = useState([]) // [{ receipt, expense, alerts, ai_provider, error }]
   const [activeIndex, setActiveIndex] = useState(0)
   const [savingId, setSavingId] = useState(null)
+  const [retryingId, setRetryingId] = useState(null)
   const [previewReceipt, setPreviewReceipt] = useState(null)
 
   const handleFilePick = (e) => {
@@ -159,6 +160,34 @@ export default function ReceiptScanner() {
         }
       })
     )
+  }
+
+  const handleRetryAnalyze = async (receiptId) => {
+    setRetryingId(receiptId)
+    try {
+      const res = await api.analyzeReceipt(receiptId, reportingCurrency)
+      setResults((prev) =>
+        prev.map((entry) =>
+          entry.receipt.id === receiptId
+            ? {
+                receipt: res.receipt,
+                expense: res.extracted_expense,
+                alerts: res.alerts || [],
+                ai_provider: res.ai_provider,
+                needs_currency_confirmation: res.needs_currency_confirmation,
+                message: res.message,
+                error: null,
+              }
+            : entry
+        )
+      )
+      await refreshGlobalState()
+      notify('Receipt analyzed successfully.', 'success')
+    } catch (err) {
+      notify(err.message, 'error')
+    } finally {
+      setRetryingId(null)
+    }
   }
 
   const handleSaveReviewedExpense = async (markVerified = false) => {
@@ -363,12 +392,29 @@ export default function ReceiptScanner() {
                   Extraction Error for {activeItem.receipt.filename}
                 </h3>
                 <p className="mt-2 text-sm text-rose-700">{activeItem.error}</p>
-                <button
-                  onClick={() => setPreviewReceipt(activeItem.receipt)}
-                  className="btn-secondary mt-4"
-                >
-                  <Eye className="h-4 w-4" /> View Uploaded File
-                </button>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <button
+                    onClick={() => handleRetryAnalyze(activeItem.receipt.id)}
+                    disabled={retryingId === activeItem.receipt.id}
+                    className="btn-violet"
+                  >
+                    {retryingId === activeItem.receipt.id ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" /> Retrying...
+                      </>
+                    ) : (
+                      <>
+                        <ScanLine className="h-4 w-4" /> Retry AI Extraction
+                      </>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => setPreviewReceipt(activeItem.receipt)}
+                    className="btn-secondary"
+                  >
+                    <Eye className="h-4 w-4" /> View Uploaded File
+                  </button>
+                </div>
               </div>
             ) : activeExpense ? (
               <div className="saas-card p-6 space-y-6">
