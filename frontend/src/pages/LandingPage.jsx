@@ -41,7 +41,7 @@ const FEATURES = [
     gradient: 'from-indigo-600 to-purple-600',
     ring: 'bg-indigo-50 text-indigo-600 border-indigo-200',
     title: 'Database-Grounded AI Assistant',
-    desc: 'Ask natural-language questions about your spending and receive exact totals computed from your SQLite database with supporting transactions.',
+    desc: 'Ask questions about your spending and get totals calculated from your workspace records, with supporting transactions.',
   },
   {
     icon: FileSpreadsheet,
@@ -154,7 +154,7 @@ export default function LandingPage() {
                 { step: '01', title: 'Multimodal Scan', desc: 'Gemini Vision reads JPG, PNG & PDF receipts in any language', color: 'text-violet-300' },
                 { step: '02', title: 'Live FX Lock', desc: 'Disambiguates currency symbols & saves historical rates', color: 'text-sky-300' },
                 { step: '03', title: 'Smart Validation', desc: 'Flags blurry shots, math mismatches & SHA-256 duplicates', color: 'text-amber-300' },
-                { step: '04', title: 'Audit & Export', desc: 'Query SQLite via AI Chat & download PDF / CSV reports', color: 'text-emerald-300' },
+                { step: '04', title: 'Audit & Export', desc: 'Ask about your expenses and download PDF or CSV reports', color: 'text-emerald-300' },
               ].map((s) => (
                 <div key={s.step} className="rounded-xl bg-navy-950/50 border border-white/10 p-4">
                   <div className={`text-xs font-extrabold tracking-widest ${s.color}`}>
