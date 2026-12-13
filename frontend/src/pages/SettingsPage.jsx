@@ -120,7 +120,7 @@ export default function SettingsPage() {
               {settings?.gemini_configured ? 'Configured' : 'Key Missing in backend/.env'}
             </div>
             <div className="mt-1 text-xs text-slate-400">
-              Model: {settings?.gemini_model || 'gemini-2.5-flash'}
+              Model: {settings?.gemini_model || 'gemini-3.1-flash-lite'}
             </div>
           </div>
 

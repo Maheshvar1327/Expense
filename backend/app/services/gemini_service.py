@@ -15,7 +15,11 @@ from google.genai import types
 from PIL import Image
 
 from app.config import settings
-from app.schemas import EXPENSE_CATEGORIES, StructuredReceiptExtraction
+from app.schemas import (
+    EXPENSE_CATEGORIES,
+    GeminiReceiptExtractionSchema,
+    StructuredReceiptExtraction,
+)
 from app.services.file_service import (
     extract_pdf_embedded_text,
     render_pdf_pages_as_png_bytes,
@@ -82,7 +86,10 @@ def analyze_receipt_with_gemini(
             )
         )
 
-    client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    client = genai.Client(
+        api_key=settings.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=30000),
+    )
     parts: list[types.Part] = []
     embedded_text = ""
 
@@ -100,31 +107,45 @@ def analyze_receipt_with_gemini(
     prompt = _build_extraction_prompt(embedded_text)
     parts.append(types.Part.from_text(text=prompt))
 
-    try:
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=parts,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=StructuredReceiptExtraction,
-                temperature=0.1,
-            ),
-        )
-        raw_text = response.text or ""
-        if not raw_text.strip():
-            raise GeminiExtractionError("Gemini returned an empty response.")
-        parsed_dict = json.loads(raw_text)
-        extraction = StructuredReceiptExtraction.model_validate(parsed_dict)
-        return extraction, f"gemini:{settings.GEMINI_MODEL}", embedded_text or None
-    except GeminiExtractionError:
-        raise
-    except Exception as exc:
-        # Optional Tesseract / embedded PDF fallback so user isn't completely blocked
-        fallback_text = _try_ocr_or_pdf_text(file_path, mime_type)
-        raise GeminiExtractionError(
-            f"Gemini API request failed: {exc}"
-            + (" (Fallback OCR text captured.)" if fallback_text else "")
-        ) from exc
+    candidate_models = []
+    for mdl in (settings.GEMINI_MODEL, "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"):
+        if mdl and mdl not in candidate_models:
+            candidate_models.append(mdl)
+
+    last_exc: Optional[Exception] = None
+    for mdl in candidate_models:
+        try:
+            response = client.models.generate_content(
+                model=mdl,
+                contents=parts,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=GeminiReceiptExtractionSchema,
+                    temperature=0.1,
+                ),
+            )
+            raw_text = response.text or ""
+            if not raw_text.strip():
+                raise GeminiExtractionError("Gemini returned an empty response.")
+            parsed_dict = json.loads(raw_text)
+            extraction = StructuredReceiptExtraction.model_validate(parsed_dict)
+            return extraction, f"gemini:{mdl}", embedded_text or None
+        except GeminiExtractionError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            err_str = str(exc)
+            # Retry next model on model deprecation (404) or transient overload (503/429)
+            if any(code in err_str for code in ("404", "503", "429", "UNAVAILABLE", "NOT_FOUND")):
+                continue
+            break
+
+    # Optional Tesseract / embedded PDF fallback so user isn't completely blocked
+    fallback_text = _try_ocr_or_pdf_text(file_path, mime_type)
+    raise GeminiExtractionError(
+        f"Gemini API request failed: {last_exc}"
+        + (" (Fallback OCR text captured.)" if fallback_text else "")
+    ) from last_exc
 
 
 def _try_ocr_or_pdf_text(file_path: Path, mime_type: str) -> Optional[str]:

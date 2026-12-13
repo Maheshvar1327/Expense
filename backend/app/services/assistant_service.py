@@ -17,6 +17,31 @@ from app.schemas import EXPENSE_CATEGORIES
 from app.services.analytics_service import _effective_amount_in_currency
 
 
+class GeminiAssistantQueryPlanSchema(BaseModel):
+    """No-default schema required by google-genai response_schema validator."""
+
+    intent: Literal[
+        "total_spend",
+        "highest_category",
+        "largest_transaction",
+        "compare_months",
+        "list_expenses",
+        "review_status",
+        "duplicates",
+        "summary",
+    ]
+    date_scope: Literal["this_month", "last_month", "last_30_days", "custom", "all_time"]
+    start_date: Optional[str]
+    end_date: Optional[str]
+    category_filter: Optional[str]
+    merchant_or_keyword: Optional[str]
+    min_amount: Optional[float]
+    max_amount: Optional[float]
+    validation_status_filter: Optional[str]
+    sort_by: Literal["date_desc", "amount_desc", "amount_asc"]
+    limit: int
+
+
 class AssistantQueryPlan(BaseModel):
     """Structured database query plan derived from natural-language user question."""
 
@@ -134,28 +159,35 @@ def _fallback_parse_question(question: str) -> AssistantQueryPlan:
 def _gemini_parse_question(question: str, today: date) -> Optional[AssistantQueryPlan]:
     if not settings.GEMINI_API_KEY or settings.GEMINI_API_KEY == "your_gemini_api_key_here":
         return None
-    try:
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        prompt = f"""Today's date is {today.isoformat()}.
+    client = genai.Client(
+        api_key=settings.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=20000),
+    )
+    prompt = f"""Today's date is {today.isoformat()}.
 Convert the user's expense question into a structured database query plan.
 Available expense categories: {', '.join(EXPENSE_CATEGORIES)}.
 Available validation statuses: Verified, Needs Review, Potential Duplicate, Unreadable, Missing Receipt.
 
 User question: "{question}"
 """
-        resp = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=AssistantQueryPlan,
-                temperature=0.0,
-            ),
-        )
-        if resp.text:
-            return AssistantQueryPlan.model_validate(json.loads(resp.text))
-    except Exception:
-        return None
+    for mdl in (settings.GEMINI_MODEL, "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"):
+        try:
+            resp = client.models.generate_content(
+                model=mdl,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=GeminiAssistantQueryPlanSchema,
+                    temperature=0.0,
+                ),
+            )
+            if resp.text:
+                data = json.loads(resp.text)
+                if "limit" in data:
+                    data["limit"] = max(1, min(100, int(data["limit"] or 25)))
+                return AssistantQueryPlan.model_validate(data)
+        except Exception:
+            continue
     return None
 
 
@@ -167,9 +199,11 @@ def _gemini_format_answer(
 ) -> Optional[str]:
     if not settings.GEMINI_API_KEY or settings.GEMINI_API_KEY == "your_gemini_api_key_here":
         return None
-    try:
-        client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        prompt = f"""You are ExpenseMate AI Assistant, a strictly database-grounded financial analyst.
+    client = genai.Client(
+        api_key=settings.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=20000),
+    )
+    prompt = f"""You are ExpenseMate AI Assistant, a strictly database-grounded financial analyst.
 Answer the user's question concisely using ONLY the verified database calculations below.
 
 STRICT RULES:
@@ -183,14 +217,19 @@ User Question: {question}
 Computed Database Results (JSON):
 {json.dumps(stats_payload, indent=2, default=str)}
 """
-        resp = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(temperature=0.2),
-        )
-        return (resp.text or "").strip() or None
-    except Exception:
-        return None
+    for mdl in (settings.GEMINI_MODEL, "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"):
+        try:
+            resp = client.models.generate_content(
+                model=mdl,
+                contents=prompt,
+                config=types.GenerateContentConfig(temperature=0.2),
+            )
+            txt = (resp.text or "").strip()
+            if txt:
+                return txt
+        except Exception:
+            continue
+    return None
 
 
 def answer_expense_question(

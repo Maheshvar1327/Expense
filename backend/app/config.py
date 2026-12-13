@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
 
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
 
     DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'expensemate.db').as_posix()}"
 

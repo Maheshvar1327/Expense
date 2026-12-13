@@ -168,6 +168,40 @@ class ReceiptAnalyzeResponse(BaseModel):
     message: str
 
 
+class GeminiReceiptItemSchema(BaseModel):
+    """No-default schema required by google-genai response_schema validator."""
+
+    description: str
+    quantity: Optional[float]
+    unit_price: Optional[float]
+    item_total: Optional[float]
+    expense_category: Optional[str]
+
+
+class GeminiReceiptExtractionSchema(BaseModel):
+    """No-default structured schema enforced on Gemini API JSON output."""
+
+    merchant_name: Optional[str]
+    transaction_date: Optional[str]
+    transaction_time: Optional[str]
+    receipt_number: Optional[str]
+    merchant_address: Optional[str]
+    subtotal: Optional[float]
+    tax_amount: Optional[float]
+    discount: Optional[float]
+    final_amount: Optional[float]
+    original_currency: Optional[str]
+    currency_confidence: Optional[str]
+    currency_reasoning: Optional[str]
+    payment_method: Optional[str]
+    overall_category: Optional[str]
+    items: List[GeminiReceiptItemSchema]
+    detected_language: Optional[str]
+    extraction_confidence: Optional[float]
+    readability_status: Literal["clear", "partially_readable", "unreadable"]
+    readability_notes: Optional[str]
+
+
 class StructuredReceiptItem(BaseModel):
     description: str
     quantity: Optional[float] = None

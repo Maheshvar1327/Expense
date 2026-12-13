@@ -112,15 +112,23 @@ export default function Layout({ children }) {
               <span className="text-slate-200 font-medium">Gemini Vision</span>
               <span
                 className={`inline-flex items-center gap-1.5 font-bold ${
-                  settings?.gemini_configured ? 'text-emerald-300' : 'text-amber-300'
+                  !settings
+                    ? 'text-rose-300'
+                    : settings.gemini_configured
+                    ? 'text-emerald-300'
+                    : 'text-amber-300'
                 }`}
               >
                 <span
                   className={`h-2 w-2 rounded-full animate-pulse ${
-                    settings?.gemini_configured ? 'bg-emerald-400' : 'bg-amber-300'
+                    !settings
+                      ? 'bg-rose-400'
+                      : settings.gemini_configured
+                      ? 'bg-emerald-400'
+                      : 'bg-amber-300'
                   }`}
                 />
-                {settings?.gemini_configured ? 'Live' : 'Key Needed'}
+                {!settings ? 'Backend Offline' : settings.gemini_configured ? 'Live' : 'Key Needed'}
               </span>
             </div>
             <p className="mt-1.5 text-[11px] text-slate-300/80 leading-relaxed">

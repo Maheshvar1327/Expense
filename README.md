@@ -65,7 +65,7 @@ ExpenseMate AI automates the complete **Receipt → Validation → Ledger → An
 ## 4. AI Workflow
 
 1. **Upload & Security Check**: Validates extension + magic bytes + file size (max 10 MB), computes SHA-256 hash, inspects image sharpness via Pillow edge-variance, and stores files in a private directory (never served via public static URLs).
-2. **Multimodal Extraction**: Sends the image or rendered PDF pages (via PyMuPDF) + embedded PDF text to Gemini (`gemini-2.5-flash` by default) with a strict Pydantic `response_schema`. Missing/unreadable fields stay `null`.
+2. **Multimodal Extraction**: Sends the image or rendered PDF pages (via PyMuPDF) + embedded PDF text to Gemini (`gemini-3.1-flash-lite` by default) with a strict Pydantic `response_schema`. Missing/unreadable fields stay `null`.
 3. **Currency Resolution**: Checks currency confidence; requests user confirmation when ambiguous, otherwise fetches live exchange rate and locks historical rate + timestamp on the transaction.
 4. **Validation & Human Review**: Runs 5 validation modules (`blurry_receipt`, `missing_info`, `potential_duplicate`, `financial_inconsistency`, `unusual_expense`) and presents an editable review form before finalizing.
 
@@ -148,7 +148,7 @@ Open your browser to `http://localhost:5173`.
 | Variable | Description | Default |
 |---|---|---|
 | `GEMINI_API_KEY` | Google Gemini API key (required for Vision & Assistant) | `""` |
-| `GEMINI_MODEL` | Gemini model ID | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Gemini model ID | `gemini-3.1-flash-lite` |
 | `DATABASE_URL` | SQLAlchemy database connection URL | `sqlite:///./expensemate.db` |
 | `DEFAULT_REPORTING_CURRENCY` | Default workspace reporting currency | `INR` |
 | `MAX_UPLOAD_SIZE_MB` | Maximum receipt upload size in MB | `10` |
