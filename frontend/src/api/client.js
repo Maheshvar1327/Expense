@@ -1,4 +1,6 @@
-const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
+const DEFAULT_BASE =
+  typeof window !== 'undefined' && window.location.port === '5173' ? '/api' : ''
+const BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_BASE).replace(/\/$/, '')
 
 async function request(path, options = {}) {
   const url = `${BASE_URL}${path}`

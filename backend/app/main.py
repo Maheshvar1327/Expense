@@ -1,9 +1,12 @@
 """FastAPI application entrypoint for ExpenseMate AI."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
@@ -57,8 +60,17 @@ app.include_router(review.router)
 app.include_router(settings_router)
 
 
+FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+FRONTEND_ASSETS = FRONTEND_DIST / "assets"
+if FRONTEND_ASSETS.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_ASSETS)), name="frontend-assets")
+
+
 @app.get("/", tags=["Health"])
 def root():
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(str(index_file))
     return {
         "name": settings.APP_NAME,
         "tagline": settings.APP_TAGLINE,
@@ -76,4 +88,16 @@ def health_check():
         ),
         "supported_currencies": settings.SUPPORTED_CURRENCIES,
         "categories": EXPENSE_CATEGORIES,
+    }
+
+
+@app.get("/{spa_path:path}", include_in_schema=False)
+def serve_spa(spa_path: str):
+    """Serve built React SPA routes when frontend/dist is present (never exposes uploads)."""
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file() and not spa_path.startswith(("docs", "redoc", "openapi.json")):
+        return FileResponse(str(index_file))
+    return {
+        "name": settings.APP_NAME,
+        "docs_url": "/docs",
     }
