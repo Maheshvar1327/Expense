@@ -189,6 +189,7 @@ export default function Dashboard() {
                     stroke="#6d28d9"
                     strokeWidth={3}
                     fill="url(#dashTrend)"
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -231,7 +232,7 @@ export default function Dashboard() {
                     contentStyle={{ borderRadius: '12px', borderColor: '#e2e8f0' }}
                     formatter={(val) => formatMoney(val, reportingCurrency)}
                   />
-                  <Bar dataKey="amount" fill="url(#catBarGrad)" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="amount" fill="url(#catBarGrad)" radius={[8, 8, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

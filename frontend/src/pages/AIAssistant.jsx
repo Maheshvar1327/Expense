@@ -17,6 +17,20 @@ const EXAMPLE_QUESTIONS = [
   'Generate a summary of my event expenses.',
 ]
 
+function renderFormattedText(text) {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-bold">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>
+  })
+}
+
 export default function AIAssistant() {
   const { reportingCurrency, notify } = useApp()
   const [question, setQuestion] = useState('')
@@ -131,7 +145,7 @@ export default function AIAssistant() {
                     : 'bg-slate-100 text-slate-800'
                 }`}
               >
-                <div className="whitespace-pre-line">{msg.text}</div>
+                <div className="whitespace-pre-line">{renderFormattedText(msg.text)}</div>
 
                 {msg.meta && (
                   <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-3">

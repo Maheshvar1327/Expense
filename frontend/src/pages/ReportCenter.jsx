@@ -20,7 +20,7 @@ const REPORT_TYPES = [
 
 export default function ReportCenter() {
   const { reportingCurrency, notify } = useApp()
-  const [reportType, setReportType] = useState('monthly')
+  const [reportType, setReportType] = useState('custom')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [category, setCategory] = useState('all')

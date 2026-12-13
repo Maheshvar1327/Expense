@@ -161,7 +161,7 @@ export default function AnalyticsPage() {
                     contentStyle={{ borderRadius: '12px', borderColor: '#e2e8f0' }}
                     formatter={(val) => formatMoney(val, selectedCurrency)}
                   />
-                  <Area type="monotone" dataKey="amount" stroke="#7c3aed" strokeWidth={3} fill="url(#anaMonth)" />
+                  <Area type="monotone" dataKey="amount" stroke="#7c3aed" strokeWidth={3} fill="url(#anaMonth)" isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -191,7 +191,7 @@ export default function AnalyticsPage() {
                     contentStyle={{ borderRadius: '12px', borderColor: '#e2e8f0' }}
                     formatter={(val) => formatMoney(val, selectedCurrency)}
                   />
-                  <Bar dataKey="amount" fill="url(#anaCatGrad)" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="amount" fill="url(#anaCatGrad)" radius={[8, 8, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -221,7 +221,7 @@ export default function AnalyticsPage() {
                     contentStyle={{ borderRadius: '12px', borderColor: '#e2e8f0' }}
                     formatter={(val) => formatMoney(val, selectedCurrency)}
                   />
-                  <Bar dataKey="amount" fill="url(#anaDailyGrad)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="amount" fill="url(#anaDailyGrad)" radius={[6, 6, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -246,6 +246,7 @@ export default function AnalyticsPage() {
                       innerRadius={42}
                       outerRadius={72}
                       paddingAngle={3}
+                      isAnimationActive={false}
                     >
                       {c.currency_distribution.map((_, idx) => (
                         <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
@@ -275,6 +276,7 @@ export default function AnalyticsPage() {
                       innerRadius={42}
                       outerRadius={72}
                       paddingAngle={4}
+                      isAnimationActive={false}
                     >
                       <Cell fill="#10b981" />
                       <Cell fill="#f59e0b" />
